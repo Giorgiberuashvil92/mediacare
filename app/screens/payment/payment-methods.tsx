@@ -56,6 +56,7 @@ const PaymentMethods = () => {
   });
 
   const [loading, setLoading] = useState(false);
+  const [creatingAppointment, setCreatingAppointment] = useState(false);
   const [showPaymentWebView, setShowPaymentWebView] = useState(false);
   const [paymentUrl, setPaymentUrl] = useState<string>("");
   const [paymentOrderId, setPaymentOrderId] = useState<string>("");
@@ -176,6 +177,7 @@ const PaymentMethods = () => {
     processingPaymentRef.current = true;
     try {
       setLoading(true);
+      setCreatingAppointment(true);
       setShowPaymentWebView(false);
 
       // Wait a bit for BOG to process the payment
@@ -350,6 +352,7 @@ const PaymentMethods = () => {
       );
     } finally {
       setLoading(false);
+      setCreatingAppointment(false);
     }
   };
 
@@ -411,6 +414,11 @@ const PaymentMethods = () => {
 
       {/* Pay Now Button */}
       <View style={styles.buttonContainer}>
+        {creatingAppointment && (
+          <Text style={styles.creatingText}>
+            {t("payment.creatingAppointment")}
+          </Text>
+        )}
         <View style={styles.amountDisplay}>
           <Text style={styles.amountLabel}>{t("payment.amountDue")}</Text>
           <Text style={styles.amountValue}>{totalAmount} ₾</Text>
@@ -733,6 +741,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "Poppins-SemiBold",
     color: "#FFFFFF",
+  },
+  creatingText: {
+    textAlign: "center",
+    marginBottom: 12,
+    color: "#333333",
   },
   payNowButtonDisabled: {
     opacity: 0.6,

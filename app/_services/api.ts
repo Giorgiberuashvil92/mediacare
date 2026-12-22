@@ -1781,10 +1781,15 @@ class ApiService {
       success: boolean;
       data: any;
       message?: string;
-    }>("/appointments", {
-      method: "POST",
-      body: JSON.stringify(appointmentData),
-    });
+    }>(
+      "/appointments",
+      {
+        method: "POST",
+        body: JSON.stringify(appointmentData),
+      },
+      true,
+      90000, // ჯავშანი MIS-ს ელოდება, რომელიც შეიძლება ნელი იყოს
+    );
 
     console.log(
       "✅ [ApiService] createAppointment - Response received:",
@@ -2511,9 +2516,9 @@ class ApiService {
     endpoint: string,
     options: RequestInit = {},
     retryOn401 = true,
+    timeoutMs = 30000, // 30 seconds timeout
   ): Promise<T> {
     const fullUrl = `${this.baseURL}${endpoint}`;
-    const timeoutMs = 30000; // 30 seconds timeout
 
     console.log("📡 API Call:", {
       method: options.method || "GET",
@@ -2609,7 +2614,7 @@ class ApiService {
           console.log("🔁 Access token expired, attempting refresh...");
           const refreshed = await this.tryRefreshSession();
           if (refreshed) {
-            return this.apiCall<T>(endpoint, options, false);
+            return this.apiCall<T>(endpoint, options, false, timeoutMs);
           }
           await this.logout();
           throw new Error("Session expired. Please log in again.");
