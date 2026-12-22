@@ -54,6 +54,10 @@ export class User {
   @Prop()
   idNumber?: string; // Personal ID number (პირადი ნომერი)
 
+  /** მოქალაქეობა — MIS AddOrUpdatePatient-ს ჯავშნისას გადაეცემა */
+  @Prop()
+  citizenship?: string;
+
   @Prop()
   misPersonId?: string; // PersonID returned from MIS Ambulatory API
 

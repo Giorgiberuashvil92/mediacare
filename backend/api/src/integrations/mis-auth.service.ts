@@ -412,7 +412,7 @@ export class MisAuthService implements OnApplicationBootstrap, OnModuleDestroy {
         Phone: patient.phone || '',
         Mobile: patient.phone || '',
         Email: patient.email || '',
-        Citizenship: citizenship || undefined,
+        Citizenship: citizenship || patient.citizenship || undefined,
         LegalAddress: patient.address || '',
         ActualAddress: patient.address || '',
         Description: '',
