@@ -2392,6 +2392,7 @@ export class DoctorsService {
 
     await misAttachGeneratedServiceId(
       this.misAuthService,
+      this.appointmentModel,
       followUpAppointment,
       {
         misPersonId: followUpMisPersonId,

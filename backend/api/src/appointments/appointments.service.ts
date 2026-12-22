@@ -682,6 +682,7 @@ export class AppointmentsService {
 
     await misAttachGeneratedServiceId(
       this.misAuthService,
+      this.appointmentModel,
       appointment,
       {
         misPersonId,
@@ -2193,6 +2194,7 @@ export class AppointmentsService {
 
     await misAttachGeneratedServiceId(
       this.misAuthService,
+      this.appointmentModel,
       followUpAppointment,
       {
         misPersonId: followUpMisPersonId,

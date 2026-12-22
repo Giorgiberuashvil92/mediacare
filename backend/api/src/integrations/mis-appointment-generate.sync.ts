@@ -1,4 +1,5 @@
-import { Logger } from '@nestjs/common';
+import { BadRequestException, Logger } from '@nestjs/common';
+import type { Model } from 'mongoose';
 import type { AppointmentDocument } from '../appointments/schemas/appointment.schema';
 import { MisAuthService } from './mis-auth.service';
 import { resolveMisGenerateCatalog } from './mis-generate-service-catalog';
@@ -20,10 +21,12 @@ export type MisAttachGenerateContext = {
  * 2) PrintForm GET …/PrintForm/GetFormsByServiceID — არა აქ; ყოველთვის GET /appointments/:id/mis-print-forms
  *    (HIS პირდაპირ, Mongo-ში ფორმები არ ინახება).
  *
- * MIS-ის წარუმატებლობა ჯავშანს არ აუქმებს — appointment რჩება `misGeneratedServiceId`-ის გარეშე.
+ * წარუმატებელი GenerateService-ისას appointment იშლება Mongo-დან.
+ * თუ MIS-მა პაციენტი არ მიიღო (misPersonId = null), GenerateService არ იგზავნება და ჯავშანი რჩება.
  */
 export async function misAttachGeneratedServiceId(
   misAuthService: MisAuthService,
+  appointmentModel: Model<AppointmentDocument>,
   appointment: AppointmentDocument,
   ctx: MisAttachGenerateContext,
   logger: Logger,
@@ -54,10 +57,10 @@ export async function misAttachGeneratedServiceId(
   );
 
   if (!genResult.success || !genResult.serviceId) {
-    logger.warn(
-      `MIS GenerateService failed, appointment kept appointment=${String(appointment._id)}`,
+    await appointmentModel.findByIdAndDelete(appointment._id);
+    throw new BadRequestException(
+      'HIS-ში სერვისის გენერაცია ვერ მოხერხდა. ჯავშანი გაუქმებულია.',
     );
-    return;
   }
 
   appointment.misGeneratedServiceId = genResult.serviceId;
