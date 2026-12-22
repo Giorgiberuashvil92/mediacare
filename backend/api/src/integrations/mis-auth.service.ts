@@ -137,6 +137,34 @@ function misPatientRequestPlainObject(
   return out;
 }
 
+/** ლოგისთვის: ყველა ველი ჩანს, პირადი მონაცემები დაფარულია */
+export function maskMisPatientForLog(
+  body: Record<string, unknown>,
+): Record<string, unknown> {
+  const mask = (value: string, start: number, end: number) =>
+    value.length > start + end
+      ? `${value.slice(0, start)}***${end ? value.slice(-end) : ''}`
+      : '***';
+  const maskers: Record<string, (value: string) => string> = {
+    PersonalID: (v) => mask(v, 3, 3),
+    Phone: (v) => mask(v, 3, 3),
+    Mobile: (v) => mask(v, 3, 3),
+    Email: (v) => `${mask(v.split('@')[0], 2, 0)}@${v.split('@')[1] ?? ''}`,
+    BirthDate: (v) => `${v.slice(0, 4)}-**-**`,
+    LegalAddress: () => '***',
+    ActualAddress: () => '***',
+  };
+  return Object.fromEntries(
+    Object.entries(body).map(([key, value]) => [
+      key,
+      // ცარიელი მნიშვნელობა ცარიელად რჩება, რომ გამოჩნდეს რა აკლდა
+      typeof value === 'string' && value && maskers[key]
+        ? maskers[key](value)
+        : value,
+    ]),
+  );
+}
+
 function misEnvelopeIndicatesFailure(parsed: unknown): boolean {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return false;
@@ -840,6 +868,9 @@ export class MisAuthService implements OnApplicationBootstrap, OnModuleDestroy {
       try {
         this.logger.log(
           `MIS patient upsert request (ცდა ${attempt + 1}/2) | url=${patientUpsertUrl} | hasLoginToken=${Boolean(loginToken)}`,
+        );
+        this.logger.log(
+          `MIS AddOrUpdatePatient → body: ${JSON.stringify(maskMisPatientForLog(plainBody))}`,
         );
         const response = await fetch(patientUpsertUrl, {
           method: 'POST',
