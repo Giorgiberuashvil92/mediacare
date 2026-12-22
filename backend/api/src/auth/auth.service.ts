@@ -12,7 +12,6 @@ import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
 import * as mongoose from 'mongoose';
 import { HeraUsersService } from '../integrations/hera-users.service';
-import { MisAuthService } from '../integrations/mis-auth.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
   NotificationPriority,
@@ -45,7 +44,6 @@ export class AuthService {
     private jwtService: JwtService,
     private phoneVerificationService: PhoneVerificationService,
     private heraUsersService: HeraUsersService,
-    private misAuthService: MisAuthService,
     @Inject(forwardRef(() => NotificationsService))
     private notificationsService: NotificationsService,
   ) {
@@ -357,19 +355,8 @@ export class AuthService {
       }
     }
 
-    let misPersonId: string | null = null;
-
-    if (savedUser.role === UserRole.PATIENT) {
-      try {
-        misPersonId = await this.misAuthService.ensurePatientForClinic(
-          savedUser, undefined, citizenship?.trim() || residency?.trim(),
-        );
-      } catch (error) {
-        await this.userModel.findByIdAndDelete(savedUser._id);
-        throw new BadRequestException('Patient sync to default MIS failed. Registration cancelled.');
-      }
-    }
-
+    // MIS-ში პაციენტი რეგისტრაციისას არ იგზავნება — სინქი ხდება ჯავშნის დროს
+    // (MisAuthService.ensurePatientForClinic).
     void this.heraUsersService.safeUpsertUser({
       user: savedUser,
       subscription: {
@@ -394,7 +381,7 @@ export class AuthService {
           name: savedUser.name,
           email: savedUser.email,
           phone: savedUser.phone,
-          misPersonId,
+          misPersonId: savedUser.misPersonId ?? null,
           isVerified: savedUser.isVerified,
           approvalStatus: savedUser.approvalStatus,
         },
