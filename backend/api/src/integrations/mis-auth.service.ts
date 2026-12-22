@@ -326,9 +326,11 @@ export class MisAuthService implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly password =
     process.env.MIS_AUTH_LOGIN_PASSWORD || 'MIS123456';
   private readonly loginTokenHeader = process.env.MIS_AUTH_LOGIN_TOKEN || '';
-  private readonly patientUpsertUrl =
+  /** ყოველთვის ByPersonalID — env-ში ძველი AddOrUpdatePatient რომც ეწეროს */
+  private readonly patientUpsertUrl = (
     process.env.MIS_PATIENT_UPSERT_URL ||
-    'http://185.247.94.160/MISNew/MIS.Ambulatory/MIS.Ambulatory.API/api/Patients/AddOrUpdatePatient';
+    'http://185.247.94.160/MISNew/MIS.Ambulatory/MIS.Ambulatory.API/api/Patients/AddOrUpdatePatientByPersonalID'
+  ).replace(/\/AddOrUpdatePatient\/?$/, '/AddOrUpdatePatientByPersonalID');
   private readonly generateServiceUrl =
     process.env.MIS_GENERATE_SERVICE_URL ||
     'http://185.247.94.160/MISNew/MIS.Ambulatory/MIS.Ambulatory.API/api/Services/GenerateService';
@@ -540,7 +542,7 @@ export class MisAuthService implements OnApplicationBootstrap, OnModuleDestroy {
       };
     }
     return {
-      patientUpsertUrl: `${base}/api/Patients/AddOrUpdatePatient`,
+      patientUpsertUrl: `${base}/api/Patients/AddOrUpdatePatientByPersonalID`,
       generateServiceUrl: `${base}/api/Services/GenerateService`,
       printFormGetFormsUrl: `${base}/api/PrintForm/GetFormsByServiceID`,
     };
@@ -851,13 +853,6 @@ export class MisAuthService implements OnApplicationBootstrap, OnModuleDestroy {
     const plainBody = misPatientRequestPlainObject(requestBody);
     const bodyJson = JSON.stringify(plainBody);
 
-    // MIS ID არ ვიცით → ვეძებთ პირადი ნომრით, რომ არსებულ პაციენტზე „უკვე არსებობს“
-    // არ დაბრუნდეს. ცნობილ ID-ზე რჩება AddOrUpdatePatient.
-    let byPersonalId =
-      !sentMisPatientGuid &&
-      Boolean(payload.PersonalID?.trim()) &&
-      /\/AddOrUpdatePatient$/.test(patientUpsertUrl);
-
     for (let attempt = 0; attempt < 2; attempt++) {
       if (attempt > 0) {
         this.logger.warn(
@@ -872,18 +867,14 @@ export class MisAuthService implements OnApplicationBootstrap, OnModuleDestroy {
         return { success: false, personId: null };
       }
 
-      const requestUrl = byPersonalId
-        ? `${patientUpsertUrl}ByPersonalID`
-        : patientUpsertUrl;
-
       try {
         this.logger.log(
-          `MIS patient upsert request (ცდა ${attempt + 1}/2) | url=${requestUrl} | hasLoginToken=${Boolean(loginToken)}`,
+          `MIS patient upsert request (ცდა ${attempt + 1}/2) | url=${patientUpsertUrl} | hasLoginToken=${Boolean(loginToken)}`,
         );
         this.logger.log(
           `MIS AddOrUpdatePatient → body: ${JSON.stringify(maskMisPatientForLog(plainBody))}`,
         );
-        const response = await fetch(requestUrl, {
+        const response = await fetch(patientUpsertUrl, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
@@ -897,16 +888,6 @@ export class MisAuthService implements OnApplicationBootstrap, OnModuleDestroy {
         this.logger.log(
           `MIS AddOrUpdatePatient ← HTTP ${response.status} ${response.statusText} | RAW BODY:\n${responseText}`,
         );
-
-        // ამ MIS სერვერზე ახალი ენდფოინთი არ არის — ვუბრუნდებით ძველს
-        if (byPersonalId && [404, 405].includes(response.status)) {
-          this.logger.warn(
-            `MIS AddOrUpdatePatientByPersonalID მიუწვდომელია (HTTP ${response.status}) — ვიყენებთ AddOrUpdatePatient-ს`,
-          );
-          byPersonalId = false;
-          attempt--;
-          continue;
-        }
 
         if (!response.ok) {
           if (
