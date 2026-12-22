@@ -956,7 +956,7 @@ export class MisAuthService implements OnApplicationBootstrap, OnModuleDestroy {
         }
 
         this.logger.log(
-          `MIS AddOrUpdatePatient ← ამოღებული personId ველიდან (თუ იყო): ${personId ?? '(არ ვიპოვე — ზემოთ RAW/PARSED ნახე)'} | ჩვენი PersonalID=${payload.PersonalID}`,
+          `MIS AddOrUpdatePatient ← ამოღებული personId ველიდან (თუ იყო): ${personId ?? '(არ ვიპოვე — ზემოთ RAW/PARSED ნახე)'} | ჩვენი PersonalID=${String(maskMisPatientForLog({ PersonalID: payload.PersonalID }).PersonalID)}`,
         );
         return { success: true, personId };
       } catch (error) {

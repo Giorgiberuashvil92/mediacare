@@ -28,10 +28,6 @@ export class ProfileService {
       '📸 [ProfileService] User profileImage from DB:',
       user.profileImage,
     );
-    console.log(
-      '📸 [ProfileService] User full object:',
-      JSON.stringify(user, null, 2),
-    );
 
     const profileData = {
       success: true,
@@ -77,7 +73,7 @@ export class ProfileService {
 
     console.log('📸 [ProfileService] Returning profile data:', {
       profileImage: profileData.data.profileImage,
-      idNumber: profileData.data.idNumber,
+      idNumber: profileData.data.idNumber ? '(present)' : null,
       identificationDocument: profileData.data.identificationDocument
         ? '(present)'
         : null,

@@ -510,10 +510,6 @@ export class AppointmentsService {
       throw new NotFoundException('User not found');
     }
 
-    const misPersonId = await this.misAuthService.tryEnsurePatientForClinic(
-      patient, doctor.clinicId?.toString(),
-    );
-
     const doctorPersonalId =
       typeof doctor.idNumber === 'string' ? doctor.idNumber.trim() : '';
     if (!doctorPersonalId) {
@@ -685,7 +681,11 @@ export class AppointmentsService {
       this.appointmentModel,
       appointment,
       {
-        misPersonId,
+        ensurePatient: () =>
+          this.misAuthService.tryEnsurePatientForClinic(
+            patient,
+            doctor.clinicId?.toString(),
+          ),
         doctorPersonalId,
         serviceDate: formatMisServiceDate(
           dateOnly,
@@ -2030,9 +2030,6 @@ export class AppointmentsService {
     if (!doctorForMis || doctorForMis.role !== UserRole.DOCTOR) {
       throw new NotFoundException('Doctor not found');
     }
-    const followUpMisPersonId = await this.misAuthService.tryEnsurePatientForClinic(
-      patientForMis, doctorForMis.clinicId?.toString(),
-    );
     const followUpDoctorPersonalId =
       typeof doctorForMis.idNumber === 'string'
         ? doctorForMis.idNumber.trim()
@@ -2197,7 +2194,11 @@ export class AppointmentsService {
       this.appointmentModel,
       followUpAppointment,
       {
-        misPersonId: followUpMisPersonId,
+        ensurePatient: () =>
+          this.misAuthService.tryEnsurePatientForClinic(
+            patientForMis,
+            doctorForMis.clinicId?.toString(),
+          ),
         doctorPersonalId: followUpDoctorPersonalId,
         serviceDate: formatMisServiceDate(
           String(dto.date).trim().split('T')[0],

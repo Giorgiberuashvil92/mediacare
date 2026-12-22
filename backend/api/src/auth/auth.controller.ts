@@ -26,13 +26,13 @@ export class AuthController {
       name: registerDto.name,
       phone: registerDto.phone,
       phoneLength: registerDto.phone?.length,
-      idNumber: registerDto.idNumber,
+      idNumber: registerDto.idNumber ? 'provided' : 'not provided',
       hasPassword: !!registerDto.password,
       passwordLength: registerDto.password?.length,
-      dateOfBirth: registerDto.dateOfBirth,
+      dateOfBirth: registerDto.dateOfBirth ? 'provided' : 'not provided',
       gender: registerDto.gender,
       profileImage: registerDto.profileImage ? 'provided' : 'not provided',
-      address: registerDto.address,
+      address: registerDto.address ? 'provided' : 'not provided',
       identificationDocument: registerDto.identificationDocument
         ? 'provided'
         : 'not provided',

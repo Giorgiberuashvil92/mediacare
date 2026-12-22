@@ -2256,9 +2256,6 @@ export class DoctorsService {
       throw new BadRequestException('Patient user not found');
     }
     const doctorUser = await this.userModel.findById(doctorId);
-    const followUpMisPersonId = await this.misAuthService.tryEnsurePatientForClinic(
-      patientUser, doctorUser?.clinicId?.toString(),
-    );
     const followUpDoctorPersonalId =
       typeof doctorUser?.idNumber === 'string'
         ? doctorUser.idNumber.trim()
@@ -2395,7 +2392,11 @@ export class DoctorsService {
       this.appointmentModel,
       followUpAppointment,
       {
-        misPersonId: followUpMisPersonId,
+        ensurePatient: () =>
+          this.misAuthService.tryEnsurePatientForClinic(
+            patientUser,
+            doctorUser?.clinicId?.toString(),
+          ),
         doctorPersonalId: followUpDoctorPersonalId,
         serviceDate: formatMisServiceDate(
           String(dto.date).trim().split('T')[0],

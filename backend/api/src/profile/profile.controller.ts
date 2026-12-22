@@ -29,7 +29,6 @@ export class ProfileController {
   async getProfile(@CurrentUser() user: { sub: string }) {
     console.log('📸 [ProfileController] getProfile called for user:', user.sub);
     const result = await this.profileService.getProfile(user.sub);
-    console.log('📸 [ProfileController] Returning profile:', JSON.stringify(result, null, 2));
     return result;
   }
 

@@ -63,11 +63,11 @@ export class AuthService {
       phone: registerDto.phone,
       hasPhone: !!registerDto.phone,
       phoneLength: registerDto.phone?.length,
-      idNumber: registerDto.idNumber,
-      dateOfBirth: registerDto.dateOfBirth,
+      idNumber: registerDto.idNumber ? 'provided' : 'not provided',
+      dateOfBirth: registerDto.dateOfBirth ? 'provided' : 'not provided',
       gender: registerDto.gender,
       profileImage: registerDto.profileImage ? 'provided' : 'not provided',
-      address: registerDto.address,
+      address: registerDto.address ? 'provided' : 'not provided',
       identificationDocument: registerDto.identificationDocument
         ? 'provided'
         : 'not provided',
@@ -270,14 +270,14 @@ export class AuthService {
       name: userDataToSave.name,
       phone: userDataToSave.phone,
       phoneLength: userDataToSave.phone?.length,
-      idNumber: userDataToSave.idNumber,
-      dateOfBirth: userDataToSave.dateOfBirth,
+      idNumber: userDataToSave.idNumber ? 'provided' : 'not provided',
+      dateOfBirth: userDataToSave.dateOfBirth ? 'provided' : 'not provided',
       gender: userDataToSave.gender,
       isActive: userDataToSave.isActive,
       approvalStatus: userDataToSave.approvalStatus,
       hasPassword: !!userDataToSave.password,
       passwordLength: userDataToSave.password?.length,
-      address: userDataToSave.address,
+      address: userDataToSave.address ? 'provided' : 'not provided',
       identificationDocument: userDataToSave.identificationDocument
         ? 'provided'
         : 'not provided',

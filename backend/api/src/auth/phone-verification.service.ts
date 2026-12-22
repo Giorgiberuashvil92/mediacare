@@ -81,7 +81,7 @@ export class PhoneVerificationService {
 
     console.log('🔑 [PhoneVerification] Generated OTP code:', {
       phone: cleanPhone,
-      code: code,
+      code: '******',
       expiresAt: expiresAt.toISOString(),
     });
 
@@ -111,7 +111,7 @@ export class PhoneVerificationService {
     console.log('💾 [PhoneVerification] OTP code saved to database:', {
       verificationId: String(verification._id),
       phone: cleanPhone,
-      code: code,
+      code: '******',
       expiresAt: expiresAt.toISOString(),
     });
 
@@ -126,7 +126,7 @@ export class PhoneVerificationService {
 
     console.log('✅ [PhoneVerification] OTP code sent successfully via SMS:', {
       phone: cleanPhone,
-      code: code,
+      code: '******',
       isDevMode: smsResult.isDevMode,
       provider: smsResult.provider,
     });
@@ -177,7 +177,7 @@ export class PhoneVerificationService {
     console.log('🔍 [PhoneVerification] Verifying code - INPUT:', {
       inputPhone: phone,
       normalizedPhone: cleanPhone,
-      code: code,
+      code: '******',
       codeLength: code.length,
       currentTime: currentTime.toISOString(),
     });
@@ -195,7 +195,7 @@ export class PhoneVerificationService {
     console.log('🔍 [PhoneVerification] First search result (normalized):', {
       found: !!verification,
       verificationId: verification?._id ? String(verification._id) : undefined,
-      verificationCode: verification?.code,
+      hasCode: !!verification?.code,
       verificationVerified: verification?.verified,
       verificationExpiresAt: verification?.expiresAt?.toISOString(),
       verificationCreatedAt: verification?.createdAt?.toISOString(),
@@ -218,7 +218,7 @@ export class PhoneVerificationService {
         verificationId: verification?._id
           ? String(verification._id)
           : undefined,
-        verificationCode: verification?.code,
+        hasCode: !!verification?.code,
       });
     }
 
@@ -241,7 +241,7 @@ export class PhoneVerificationService {
           verificationId: verification?._id
             ? String(verification._id)
             : undefined,
-          verificationCode: verification?.code,
+          hasCode: !!verification?.code,
         },
       );
     }
@@ -285,8 +285,8 @@ export class PhoneVerificationService {
               : 'N/A',
           },
         ],
-        allRecentVerificationsForPhone: allRecentVerifications,
-        allUnverifiedCodesInDb: allUnverifiedCodes,
+        recentVerificationsForPhone: allRecentVerifications.length,
+        unverifiedCodesInDb: allUnverifiedCodes.length,
         currentTime: new Date(),
       });
       throw new NotFoundException('Verification code not found or expired');
@@ -302,8 +302,8 @@ export class PhoneVerificationService {
 
     console.log('🔍 [PhoneVerification] Comparing codes:', {
       phone: cleanPhone,
-      storedCodeInDb: verification.code,
-      userEnteredCode: code,
+      storedCodeInDb: '******',
+      userEnteredCode: '******',
       codesMatch: verification.code === code,
       verificationId: String(verification._id),
       attempts: verification.attempts,
@@ -321,8 +321,8 @@ export class PhoneVerificationService {
         '❌ [PhoneVerification] Codes DO NOT match - verification failed:',
         {
           phone: cleanPhone,
-          storedCodeInDb: verification.code,
-          userEnteredCode: code,
+          storedCodeInDb: '******',
+          userEnteredCode: '******',
           codesMatch: false,
           attempts: verification.attempts,
         },
@@ -343,8 +343,8 @@ export class PhoneVerificationService {
       '✅ [PhoneVerification] Codes MATCH - verification successful:',
       {
         phone: cleanPhone,
-        storedCodeInDb: verification.code,
-        userEnteredCode: code,
+        storedCodeInDb: '******',
+        userEnteredCode: '******',
         codesMatch: true,
         verificationId: String(verification._id),
         verifiedAt: verification.verifiedAt.toISOString(),
