@@ -1,11 +1,11 @@
-import { BadRequestException, Logger } from '@nestjs/common';
-import type { Model } from 'mongoose';
+import { Logger } from '@nestjs/common';
 import type { AppointmentDocument } from '../appointments/schemas/appointment.schema';
 import { MisAuthService } from './mis-auth.service';
 import { resolveMisGenerateCatalog } from './mis-generate-service-catalog';
 
 export type MisAttachGenerateContext = {
-  misPersonId: string;
+  /** null — MIS-მა პაციენტი არ მიიღო; ჯავშანი მაინც რჩება */
+  misPersonId: string | null;
   doctorPersonalId: string;
   /** MIS GenerateService: `YYYY-MM-DDTHH:mm:ss+04:00` */
   serviceDate: string;
@@ -20,15 +20,21 @@ export type MisAttachGenerateContext = {
  * 2) PrintForm GET …/PrintForm/GetFormsByServiceID — არა აქ; ყოველთვის GET /appointments/:id/mis-print-forms
  *    (HIS პირდაპირ, Mongo-ში ფორმები არ ინახება).
  *
- * წარუმატებელი GenerateService-ისას appointment იშლება Mongo-დან.
+ * MIS-ის წარუმატებლობა ჯავშანს არ აუქმებს — appointment რჩება `misGeneratedServiceId`-ის გარეშე.
  */
 export async function misAttachGeneratedServiceId(
   misAuthService: MisAuthService,
-  appointmentModel: Model<AppointmentDocument>,
   appointment: AppointmentDocument,
   ctx: MisAttachGenerateContext,
   logger: Logger,
 ): Promise<void> {
+  if (!ctx.misPersonId) {
+    logger.warn(
+      `MIS GenerateService skipped appointment=${String(appointment._id)}: no misPersonId`,
+    );
+    return;
+  }
+
   const { serviceId, contractId } = resolveMisGenerateCatalog({
     type: appointment.type,
     isFollowUp: appointment.isFollowUp === true,
@@ -48,10 +54,10 @@ export async function misAttachGeneratedServiceId(
   );
 
   if (!genResult.success || !genResult.serviceId) {
-    await appointmentModel.findByIdAndDelete(appointment._id);
-    throw new BadRequestException(
-      'HIS-ში სერვისის გენერაცია ვერ მოხერხდა. ჯავშანი გაუქმებულია.',
+    logger.warn(
+      `MIS GenerateService failed, appointment kept appointment=${String(appointment._id)}`,
     );
+    return;
   }
 
   appointment.misGeneratedServiceId = genResult.serviceId;

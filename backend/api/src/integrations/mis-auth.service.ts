@@ -448,6 +448,24 @@ export class MisAuthService implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   /**
+   * ensurePatientForClinic, რომელიც ჯავშანს არ აჩერებს: MIS-ის უარზე/გათიშვაზე
+   * (მაგ. „უკვე არსებობს“) აბრუნებს null-ს.
+   */
+  async tryEnsurePatientForClinic(
+    patient: UserDocument,
+    clinicId?: string | null,
+  ): Promise<string | null> {
+    try {
+      return await this.ensurePatientForClinic(patient, clinicId);
+    } catch (error) {
+      this.logger.warn(
+        `MIS patient sync failed, booking continues patient=${String(patient._id)}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return null;
+    }
+  }
+
+  /**
    * ექიმის კლინიკიდან Ambulatory base URL.
    * თუ კლინიკა/ველი არ არის — undefined (გამოიყენება env default).
    */

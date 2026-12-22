@@ -297,9 +297,7 @@ export class AppointmentsService {
       const appointmentIdStr = String(
         (appointment._id as any)?.toString?.() ?? appointment._id,
       );
-      const patient = await this.userModel
-        .findById(appointment.patientId)
-        .select('misPersonId misPersonIdsByClinic');
+      const patient = await this.userModel.findById(appointment.patientId);
       const doctor = await this.userModel
         .findById(appointment.doctorId)
         .select('idNumber clinicId');
@@ -512,7 +510,7 @@ export class AppointmentsService {
       throw new NotFoundException('User not found');
     }
 
-    const misPersonId = await this.misAuthService.ensurePatientForClinic(
+    const misPersonId = await this.misAuthService.tryEnsurePatientForClinic(
       patient, doctor.clinicId?.toString(),
     );
 
@@ -684,7 +682,6 @@ export class AppointmentsService {
 
     await misAttachGeneratedServiceId(
       this.misAuthService,
-      this.appointmentModel,
       appointment,
       {
         misPersonId,
@@ -2032,7 +2029,7 @@ export class AppointmentsService {
     if (!doctorForMis || doctorForMis.role !== UserRole.DOCTOR) {
       throw new NotFoundException('Doctor not found');
     }
-    const followUpMisPersonId = await this.misAuthService.ensurePatientForClinic(
+    const followUpMisPersonId = await this.misAuthService.tryEnsurePatientForClinic(
       patientForMis, doctorForMis.clinicId?.toString(),
     );
     const followUpDoctorPersonalId =
@@ -2196,7 +2193,6 @@ export class AppointmentsService {
 
     await misAttachGeneratedServiceId(
       this.misAuthService,
-      this.appointmentModel,
       followUpAppointment,
       {
         misPersonId: followUpMisPersonId,
