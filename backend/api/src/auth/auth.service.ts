@@ -12,6 +12,7 @@ import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
 import * as mongoose from 'mongoose';
 import { HeraUsersService } from '../integrations/hera-users.service';
+import { MisAuthService } from '../integrations/mis-auth.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
   NotificationPriority,
@@ -44,6 +45,7 @@ export class AuthService {
     private jwtService: JwtService,
     private phoneVerificationService: PhoneVerificationService,
     private heraUsersService: HeraUsersService,
+    private misAuthService: MisAuthService,
     @Inject(forwardRef(() => NotificationsService))
     private notificationsService: NotificationsService,
   ) {
@@ -355,8 +357,26 @@ export class AuthService {
       }
     }
 
-    // MIS-ში პაციენტი რეგისტრაციისას არ იგზავნება — სინქი ხდება ჯავშნის დროს
-    // (MisAuthService.ensurePatientForClinic).
+    // პაციენტი MIS-ში იგზავნება ფონურად (ID: null). MIS-ის პასუხი — მათ შორის
+    // „უკვე არსებობს“ — რეგისტრაციას არ აჩერებს და მომხმარებელს არ შლის.
+    if (savedUser.role === UserRole.PATIENT) {
+      void this.misAuthService
+        .ensurePatientForClinic(
+          savedUser,
+          undefined,
+          citizenship?.trim() || residency?.trim(),
+        )
+        .catch((error: unknown) => {
+          console.warn(
+            '⚠️ [AuthService] MIS patient sync failed, registration continues:',
+            {
+              userId: String(savedUser._id),
+              error: error instanceof Error ? error.message : String(error),
+            },
+          );
+        });
+    }
+
     void this.heraUsersService.safeUpsertUser({
       user: savedUser,
       subscription: {
